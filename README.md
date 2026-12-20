@@ -1,12 +1,14 @@
 # Park Labs Offline Solana CSV Cleaner (Free)
 
+**Try it live in your browser (100% offline, nothing uploaded): https://parklabs-dev.github.io/solana-csv-cleaner-free/**
+
 A single-file, 100% offline browser tool that normalizes messy Solana wallet CSV exports (**Solscan**, **Phantom**, **Jupiter**, **Helius**, or generic CSVs) into one clean, formula-injection-safe ledger CSV.
 
 **Zero uploads. Zero network calls. Zero tracking.** Strict Content-Security-Policy (`default-src 'none'`) blocks all outbound requests.
 
 ## Quick Start
 
-1. Download `solana-csv-cleaner.html` from this repository.
+1. Open the live demo link above, or download `solana-csv-cleaner.html` from this repository.
 2. Open it directly in any modern browser (Chrome, Firefox, Safari, Brave, Edge) — works completely offline.
 3. Drop a Solscan, Phantom, Jupiter, or Helius CSV export (or click a built-in sample button) and click **Export Clean CSV**.
 
