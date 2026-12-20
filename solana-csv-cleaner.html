@@ -1,0 +1,1152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>Park Labs — Offline Solana CSV Cleaner (Free)</title>
+  <style>:root {
+  --bg: #0b0f17;
+  --surface: #131a26;
+  --surface2: #1a2333;
+  --border: #263248;
+  --text: #e8eef8;
+  --muted: #93a3bd;
+  --accent: #14f195;
+  --accent2: #9945ff;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --ok: #22c55e;
+  --radius: 10px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  line-height: 1.5;
+  font-size: 14px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 18px 48px; }
+header {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 14px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.badge {
+  display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+  text-transform: uppercase; padding: 3px 8px; border-radius: 999px;
+  background: rgba(20, 241, 149, 0.14); color: var(--accent); border: 1px solid rgba(20, 241, 149, 0.35);
+}
+.badge-pro {
+  background: rgba(153, 69, 255, 0.18); color: #d8b4fe; border-color: rgba(153, 69, 255, 0.45);
+}
+.badge-offline {
+  background: rgba(34, 197, 94, 0.14); color: #86efac; border-color: rgba(34, 197, 94, 0.35);
+}
+h1 { margin: 0; font-size: 20px; font-weight: 700; }
+.sub { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px; margin-bottom: 16px;
+}
+.dropzone {
+  border: 2px dashed var(--border); border-radius: var(--radius);
+  padding: 26px 18px; text-align: center; cursor: pointer;
+  transition: border-color 0.15s, background 0.15s; background: var(--surface2);
+}
+.dropzone.dragover { border-color: var(--accent); background: rgba(20, 241, 149, 0.06); }
+.dropzone strong { display: block; font-size: 15px; margin-bottom: 4px; }
+.dropzone span { color: var(--muted); font-size: 13px; }
+input[type="file"] { display: none; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.space-between { justify-content: space-between; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+button, .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface2); color: var(--text); font-size: 13px; font-weight: 600;
+  cursor: pointer; text-decoration: none; font-family: inherit;
+}
+button:hover, .btn:hover { border-color: var(--accent); }
+.btn-primary {
+  background: linear-gradient(135deg, #14f195, #0dc47a); color: #06130d; border-color: transparent;
+}
+.btn-primary:hover { filter: brightness(1.06); border-color: transparent; }
+.btn-pro {
+  background: linear-gradient(135deg, #9945ff, #6d28d9); color: #fff; border-color: transparent;
+}
+.btn-pro:hover { filter: brightness(1.08); border-color: transparent; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+select, input[type="text"], input[type="number"] {
+  background: var(--bg); color: var(--text); border: 1px solid var(--border);
+  border-radius: 7px; padding: 7px 10px; font-size: 13px; font-family: inherit;
+}
+label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px; margin-bottom: 16px;
+}
+.stat {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 9px; padding: 12px 14px;
+}
+.stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.stat-val { font-size: 20px; font-weight: 700; margin-top: 4px; font-family: var(--mono); }
+.stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.pos { color: var(--ok); }
+.neg { color: var(--danger); }
+.warn { color: var(--warn); }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+.tab { background: transparent; border: 1px solid transparent; color: var(--muted); }
+.tab.active { background: var(--surface2); border-color: var(--accent); color: var(--text); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; max-height: 460px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th, td { padding: 7px 9px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--surface2); color: var(--muted); font-weight: 600; z-index: 1; }
+td.mono { font-family: var(--mono); }
+tr.has-issue { background: rgba(245, 158, 11, 0.08); }
+.pill {
+  display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600;
+  background: var(--surface2); border: 1px solid var(--border);
+}
+.pill-swap { border-color: #38bdf8; color: #7dd3fc; }
+.pill-transfer_in, .pill-airdrop { border-color: #22c55e; color: #86efac; }
+.pill-transfer_out { border-color: #f97316; color: #fdba74; }
+.pill-stake { border-color: #a855f7; color: #d8b4fe; }
+.pill-fee { border-color: #64748b; color: #cbd5e1; }
+.pill-warn { border-color: var(--warn); color: var(--warn); background: rgba(245, 158, 11, 0.12); }
+.banner {
+  background: rgba(153, 69, 255, 0.1); border: 1px solid rgba(153, 69, 255, 0.35);
+  border-radius: var(--radius); padding: 14px 16px; display: flex; flex-wrap: wrap;
+  justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px;
+}
+.disclaimer {
+  background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fde68a; border-radius: 8px; padding: 10px 14px; font-size: 12px; margin-bottom: 14px;
+}
+.file-chip {
+  display: inline-flex; align-items: center; gap: 8px; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 12px;
+}
+.hidden { display: none !important; }
+footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand">
+        <h1>Offline Solana CSV Cleaner</h1>
+        <span class="badge">Free · MIT</span>
+        <span class="badge badge-offline">100% Offline</span>
+      </div>
+      <p class="sub">Normalize Solscan, Phantom, Jupiter &amp; Helius CSV exports in your browser. Zero uploads, zero network calls.</p>
+    </div>
+    <a class="btn btn-pro" data-pro-link href="https://parklabs-checkout-mainnet.ops-checkout.workers.dev/buy/solana-csv-cleaner-pro" target="_blank" rel="noopener noreferrer">Upgrade to Pro — $9 USDC</a>
+  </header>
+
+  <div class="card">
+    <div id="dropzone" class="dropzone">
+      <strong>Drop a Solana wallet CSV here, or click to browse</strong>
+      <span>Auto-detects Solscan, Phantom, Jupiter, Helius, or generic CSVs · Processed locally in memory</span>
+      <input id="file-input" type="file" accept=".csv,.tsv,.txt">
+    </div>
+    <div class="row space-between mt-12">
+      <div class="row">
+        <span style="color:var(--muted);font-size:12px">Try sample:</span>
+        <button type="button" class="btn-sm" data-sample="solscan">Solscan</button>
+        <button type="button" class="btn-sm" data-sample="jupiter">Jupiter</button>
+        <button type="button" class="btn-sm" data-sample="phantom">Phantom</button>
+      </div>
+      <div class="row">
+        <label class="field">
+          <span>Format</span>
+          <select id="format-select">
+            <option value="auto">Auto-detect</option>
+            <option value="solscan">Solscan</option>
+            <option value="phantom">Phantom</option>
+            <option value="jupiter">Jupiter</option>
+            <option value="helius">Helius</option>
+            <option value="generic">Generic</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Wallet Label (optional)</span>
+          <input id="wallet-input" type="text" placeholder="e.g. MainWallet">
+        </label>
+        <button type="button" id="toggle-mapper" class="btn-sm" style="margin-top:16px">Column Mapping</button>
+      </div>
+    </div>
+    <div id="mapper-box" class="hidden mt-12" style="border-top:1px solid var(--border);padding-top:12px">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Optional column overrides (leave on auto for standard exports):</div>
+      <div id="mapper-grid" class="row"></div>
+    </div>
+  </div>
+
+  <div id="results-area" class="hidden">
+    <div class="row space-between" style="margin-bottom:12px">
+      <div class="row">
+        <strong id="file-name"></strong>
+        <span id="detected-badge" class="badge"></span>
+      </div>
+      <button type="button" id="export-csv-btn" class="btn-primary">Export Clean CSV (Formula-Safe)</button>
+    </div>
+
+    <div id="stats-grid" class="stats-grid"></div>
+
+    <div class="card">
+      <div class="row space-between" style="margin-bottom:10px">
+        <strong>Normalized Preview</strong>
+        <div class="row">
+          <select id="type-filter">
+            <option value="all">All types</option>
+            <option value="swap">swap</option>
+            <option value="transfer_in">transfer_in</option>
+            <option value="transfer_out">transfer_out</option>
+            <option value="stake">stake</option>
+            <option value="airdrop">airdrop</option>
+            <option value="fee">fee</option>
+            <option value="unknown">unknown</option>
+            <option value="issues">Flagged issues only</option>
+          </select>
+          <input id="search-input" type="text" placeholder="Search token, sig, notes…">
+          <span id="preview-count" style="color:var(--muted);font-size:12px"></span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>timestamp_utc</th><th>signature</th><th>tx_type</th><th>token_in</th><th>amount_in</th>
+              <th>token_out</th><th>amount_out</th><th>fee_sol</th><th>usd_value</th><th>wallet</th><th>notes</th>
+            </tr>
+          </thead>
+          <tbody id="preview-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong style="display:block;margin-bottom:10px">Flagged Data Issues</strong>
+      <div class="table-wrap" style="max-height:240px">
+        <table>
+          <thead><tr><th>Row</th><th>Issue</th><th>Details</th><th>Signature</th></tr></thead>
+          <tbody id="issues-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="banner">
+    <div>
+      <strong>Need Multi-Wallet Merge, FIFO / LIFO / HIFO PnL &amp; Form 8949 / CoinTracker / Koinly Exports?</strong>
+      <div class="sub">Get Park Labs Offline Solana CSV &amp; PnL Cleaner Pro for a one-time $9 USDC payment.</div>
+    </div>
+    <a class="btn btn-pro" data-pro-link href="https://parklabs-checkout-mainnet.ops-checkout.workers.dev/buy/solana-csv-cleaner-pro" target="_blank" rel="noopener noreferrer">Get Pro — $9 USDC</a>
+  </div>
+
+  <footer>
+    <span>Park Labs · MIT Licensed Free Edition · 100% Local Browser Execution</span>
+    <span>No data ever leaves your device.</span>
+  </footer>
+</div>
+<script>(function () {
+// Park Labs Offline Solana CSV Cleaner - Core Normalization & Validation Engine
+// 100% offline, zero external dependencies.
+
+const CANONICAL_COLUMNS = [
+  'timestamp_utc',
+  'signature',
+  'source',
+  'tx_type',
+  'token_in',
+  'amount_in',
+  'token_out',
+  'amount_out',
+  'fee_sol',
+  'usd_value',
+  'wallet',
+  'notes',
+];
+
+const VALID_TX_TYPES = new Set([
+  'swap',
+  'transfer_in',
+  'transfer_out',
+  'stake',
+  'fee',
+  'airdrop',
+  'unknown',
+]);
+
+const KNOWN_MINTS = {
+  'So11111111111111111111111111111111111111112': 'SOL',
+  'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v': 'USDC',
+  'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB': 'USDT',
+  '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo': 'PYUSD',
+  'USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA': 'USDS',
+  'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN': 'JUP',
+  'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263': 'BONK',
+  'EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm': 'WIF',
+  'mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So': 'mSOL',
+  'J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn': 'JitoSOL',
+  'bSo13r4TkiE4KumL71LsHTPpL2euBYLFx6h9HP3piy1': 'bSOL',
+  '7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs': 'WETH',
+  '3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh': 'WBTC',
+  '4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R': 'RAY',
+  'orcaEKTdK7LKz57vaAYr9QeNsVEPfiu6QeMU1kektZE': 'ORCA',
+};
+
+const STABLECOINS = new Set(['USDC', 'USDT', 'PYUSD', 'USDS', 'DAI', 'USD']);
+
+const SPAM_TOKEN_PATTERNS = [
+  /https?:\/\//i,
+  /\b(claim|airdrop|voucher|reward|free|bonus|promo|drop)\b/i,
+  /\.(com|io|xyz|org|net|app|gg|site|live|vip|win|pro|fi)\b/i,
+  /t\.me\//i,
+  /\$\s*\d+\s*(usdc|sol|jup)/i,
+];
+
+/** Detect CSV delimiter from the header line (outside quotes). */
+function detectDelimiter(text) {
+  const clean = String(text || '').replace(/^\uFEFF/, '');
+  const firstLine = clean.split(/\r?\n/, 1)[0] || '';
+  const candidates = [',', ';', '\t'];
+  let best = ',';
+  let bestCount = -1;
+  for (const delim of candidates) {
+    let inQuotes = false;
+    let count = 0;
+    for (let i = 0; i < firstLine.length; i++) {
+      const ch = firstLine[i];
+      if (ch === '"') inQuotes = !inQuotes;
+      else if (!inQuotes && ch === delim) count++;
+    }
+    if (count > bestCount) {
+      bestCount = count;
+      best = delim;
+    }
+  }
+  return best;
+}
+
+/** RFC-4180 compliant CSV parser with BOM stripping, quoted newlines, and row-number tracking. */
+function parseCsv(text, delimiter) {
+  const raw = String(text || '').replace(/^\uFEFF/, '');
+  if (!raw.trim()) return { headers: [], rows: [], delimiter: ',' };
+  const delim = delimiter || detectDelimiter(raw);
+
+  const records = [];
+  let curRow = [];
+  let curField = '';
+  let inQuotes = false;
+  let lineNum = 1;
+  let rowStartLine = 1;
+
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (raw[i + 1] === '"') {
+          curField += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        if (ch === '\n') lineNum++;
+        curField += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === delim) {
+      curRow.push(curField);
+      curField = '';
+    } else if (ch === '\r' || ch === '\n') {
+      if (ch === '\r' && raw[i + 1] === '\n') i++;
+      curRow.push(curField);
+      if (curRow.some((c) => c.trim() !== '')) {
+        records.push({ rowNum: rowStartLine, cells: curRow });
+      }
+      curRow = [];
+      curField = '';
+      lineNum++;
+      rowStartLine = lineNum;
+    } else {
+      curField += ch;
+    }
+  }
+  if (curField.length > 0 || curRow.length > 0) {
+    curRow.push(curField);
+    if (curRow.some((c) => c.trim() !== '')) {
+      records.push({ rowNum: rowStartLine, cells: curRow });
+    }
+  }
+
+  if (records.length === 0) return { headers: [], rows: [], delimiter: delim };
+  const headers = records[0].cells.map((h) => h.trim());
+  const rows = records.slice(1).map((rec) => {
+    const obj = {};
+    for (let c = 0; c < headers.length; c++) {
+      obj[headers[c]] = (rec.cells[c] !== undefined ? rec.cells[c] : '').trim();
+    }
+    return { rowNum: rec.rowNum, raw: obj, cellCount: rec.cells.length };
+  });
+
+  return { headers, rows, delimiter: delim };
+}
+
+/** Normalize a header string for fuzzy matching. */
+function normHeader(h) {
+  return String(h || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_|_$/g, '');
+}
+
+/** Auto-detect Solana CSV export format from headers. */
+function detectFormat(headers) {
+  const set = new Set((headers || []).map(normHeader));
+  const has = (...names) => names.some((n) => set.has(n));
+
+  // Jupiter swap/trade history
+  if (
+    (has('input_mint', 'input_symbol', 'in_token') && has('output_mint', 'output_symbol', 'out_token')) ||
+    (has('input_amount') && has('output_amount'))
+  ) {
+    return 'jupiter';
+  }
+
+  // Helius enhanced transactions CSV
+  if (
+    has('feepayer', 'fee_payer') ||
+    has('tokentransfers', 'token_transfers', 'nativetransfers', 'native_transfers') ||
+    (has('signature') && has('source') && has('type') && has('fee') && has('description'))
+  ) {
+    return 'helius';
+  }
+
+  // Solscan SPL transfers or transaction exports
+  if (
+    (has('signature') && has('flow') && (has('token_address', 'tokenaddress') || has('action'))) ||
+    (has('signature') && has('human_time', 'block_time') && has('action')) ||
+    (has('signature') && has('by') && has('fee') && has('status'))
+  ) {
+    return 'solscan';
+  }
+
+  // Phantom activity CSV
+  if (
+    (has('transaction_hash', 'txhash', 'tx_hash') && has('type') && (has('asset') || has('sent_currency', 'received_currency'))) ||
+    (has('date') && has('type') && has('asset') && has('fee_asset'))
+  ) {
+    return 'phantom';
+  }
+
+  return 'generic';
+}
+
+/** Resolve token symbol from symbol or mint address. */
+function resolveTokenSymbol(symbol, mint) {
+  const s = String(symbol || '').trim();
+  const m = String(mint || '').trim();
+  if (s) {
+    if (KNOWN_MINTS[s]) return KNOWN_MINTS[s];
+    return s;
+  }
+  if (m && KNOWN_MINTS[m]) return KNOWN_MINTS[m];
+  if (m) return m.length > 16 ? m.slice(0, 6) + '...' + m.slice(-4) : m;
+  return '';
+}
+
+/** Parse a numeric value cleanly (strips $, commas, whitespace). Returns null if empty, NaN if invalid. */
+function parseNumberStrict(v) {
+  if (v === undefined || v === null) return null;
+  const s = String(v).trim();
+  if (!s || s === '-' || s === 'N/A' || s === 'n/a' || s === 'null') return null;
+  const cleaned = s.replace(/[$,\s]/g, '');
+  if (!/^[+-]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(cleaned)) return NaN;
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : NaN;
+}
+
+/** Parse diverse timestamp formats into ISO-8601 UTC string, or return null if invalid. */
+function parseTimestampUtc(v) {
+  if (v === undefined || v === null) return null;
+  const s = String(v).trim();
+  if (!s) return null;
+
+  // Unix timestamp in seconds (10 digits) or milliseconds (13 digits)
+  if (/^\d{10}(\.\d+)?$/.test(s)) {
+    const ms = Math.round(Number(s) * 1000);
+    const d = new Date(ms);
+    return Number.isNaN(d.getTime()) ? null : d.toISOString();
+  }
+  if (/^\d{13}$/.test(s)) {
+    const d = new Date(Number(s));
+    return Number.isNaN(d.getTime()) ? null : d.toISOString();
+  }
+
+  // ISO-like "YYYY-MM-DD HH:MM:SS" (assume UTC when no zone)
+  const ymdSpace = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2})(\.\d+)?)?(?:\s*(?:UTC|GMT|Z))?$/i.exec(s);
+  if (ymdSpace) {
+    const iso = `${ymdSpace[1]}-${ymdSpace[2]}-${ymdSpace[3]}T${ymdSpace[4]}:${ymdSpace[5]}:${ymdSpace[6] || '00'}${ymdSpace[7] || ''}Z`;
+    const d = new Date(iso);
+    if (!Number.isNaN(d.getTime()) && d.getUTCFullYear() === Number(ymdSpace[1]) && d.getUTCMonth() + 1 === Number(ymdSpace[2]) && d.getUTCDate() === Number(ymdSpace[3])) {
+      return d.toISOString();
+    }
+    return null;
+  }
+
+  // US style "MM/DD/YYYY HH:MM:SS" (assume UTC)
+  const mdy = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/.exec(s);
+  if (mdy) {
+    const mo = String(mdy[1]).padStart(2, '0');
+    const da = String(mdy[2]).padStart(2, '0');
+    const hh = String(mdy[4] || '0').padStart(2, '0');
+    const mm = String(mdy[5] || '0').padStart(2, '0');
+    const ss = String(mdy[6] || '0').padStart(2, '0');
+    const d = new Date(`${mdy[3]}-${mo}-${da}T${hh}:${mm}:${ss}Z`);
+    if (!Number.isNaN(d.getTime()) && d.getUTCMonth() + 1 === Number(mdy[1]) && d.getUTCDate() === Number(mdy[2])) {
+      return d.toISOString();
+    }
+    return null;
+  }
+
+  // Standard ISO-8601 with explicit timezone offset or Z
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s)) {
+    const d = new Date(s);
+    return Number.isNaN(d.getTime()) ? null : d.toISOString();
+  }
+
+  return null;
+}
+
+/** Map raw action/type strings to canonical tx_type. */
+function classifyTxType(rawType, flow, hasIn, hasOut) {
+  const t = String(rawType || '').toLowerCase().trim();
+  const f = String(flow || '').toLowerCase().trim();
+
+  if (/swap|trade|exchange|jupiter|raydium|orca|dex/.test(t)) return 'swap';
+  if (/airdrop|claim|reward|drop|distribution/.test(t)) return 'airdrop';
+  if (/stake|delegate|unstake|validator|epoch/.test(t)) return 'stake';
+  if (/^fee$|network_fee|gas|rent/.test(t)) return 'fee';
+  if (/receive|deposit|incoming|transfer_in|buy_in|credit/.test(t)) return 'transfer_in';
+  if (/send|withdraw|outgoing|transfer_out|debit/.test(t)) return 'transfer_out';
+
+  if (f === 'in' || f === 'receive' || f === 'credit') return 'transfer_in';
+  if (f === 'out' || f === 'send' || f === 'debit') return 'transfer_out';
+
+  if (hasIn && hasOut) return 'swap';
+  if (hasIn && !hasOut) return 'transfer_in';
+  if (hasOut && !hasIn) return 'transfer_out';
+  return 'unknown';
+}
+
+/** Helper to pull the first matching column value from a raw row object using normalized header names. */
+function makeGetter(headers, raw, columnMap) {
+  const map = new Map();
+  for (const h of headers) {
+    map.set(normHeader(h), raw[h] ?? '');
+  }
+  return function get(canonicalKey, ...aliases) {
+    if (columnMap && columnMap[canonicalKey] && raw[columnMap[canonicalKey]] !== undefined) {
+      return String(raw[columnMap[canonicalKey]] || '').trim();
+    }
+    for (const a of aliases) {
+      const val = map.get(a);
+      if (val !== undefined && val !== '') return val;
+    }
+    return '';
+  };
+}
+
+/** Check if a token name/symbol looks like spam/scam. */
+function isSpamToken(token) {
+  const s = String(token || '').trim();
+  if (!s) return false;
+  return SPAM_TOKEN_PATTERNS.some((re) => re.test(s));
+}
+
+function fmtNum(n, maxDecimals = 9) {
+  if (n === null || n === undefined || Number.isNaN(n)) return '';
+  const fixed = Number(n).toFixed(maxDecimals);
+  return fixed.replace(/(\.\d*?[1-9])0+$/, '$1').replace(/\.0+$/, '');
+}
+
+/**
+ * Normalize a parsed or raw CSV into canonical Solana transactions + issue report + summary.
+ * @param {string} csvText
+ * @param {object} [options]
+ */
+function normalizeSolanaCsv(csvText, options = {}) {
+  const parsed = parseCsv(csvText, options.delimiter);
+  const format = options.format && options.format !== 'auto'
+    ? options.format
+    : detectFormat(parsed.headers);
+  const columnMap = options.columnMap || null;
+  const walletOverride = String(options.wallet || '').trim();
+  const dustUsdThreshold = Number.isFinite(options.dustUsdThreshold) ? options.dustUsdThreshold : 0.01;
+
+  const rows = [];
+  const issues = [];
+  const sigCounts = new Map();
+
+  for (const item of parsed.rows) {
+    const get = makeGetter(parsed.headers, item.raw, columnMap);
+    const rowNum = item.rowNum;
+    const rowIssues = [];
+
+    let rawTime = '';
+    let signature = '';
+    let txType = 'unknown';
+    let tokenIn = '';
+    let amountInNum = null;
+    let tokenOut = '';
+    let amountOutNum = null;
+    let feeSolNum = null;
+    let usdValueNum = null;
+    let wallet = walletOverride;
+    let notes = '';
+
+    if (format === 'jupiter') {
+      rawTime = get('timestamp_utc', 'timestamp', 'date', 'time', 'block_time');
+      signature = get('signature', 'signature', 'tx_signature', 'txhash', 'tx_hash', 'hash');
+      tokenOut = resolveTokenSymbol(
+        get('token_out', 'input_symbol', 'in_token', 'input_token', 'from_token'),
+        get('input_mint', 'input_mint', 'in_mint')
+      );
+      tokenIn = resolveTokenSymbol(
+        get('token_in', 'output_symbol', 'out_token', 'output_token', 'to_token'),
+        get('output_mint', 'output_mint', 'out_mint')
+      );
+      amountOutNum = parseNumberStrict(get('amount_out', 'input_amount', 'in_amount', 'from_amount'));
+      amountInNum = parseNumberStrict(get('amount_in', 'output_amount', 'out_amount', 'to_amount'));
+      feeSolNum = parseNumberStrict(get('fee_sol', 'fee_sol', 'fee', 'network_fee'));
+      usdValueNum = parseNumberStrict(get('usd_value', 'usd_value', 'value_usd', 'usd', 'value'));
+      if (!wallet) wallet = get('wallet', 'wallet', 'user', 'signer', 'account');
+      const impact = get('notes', 'notes', 'price_impact');
+      notes = impact ? `price_impact=${impact}` : 'Jupiter swap';
+      txType = 'swap';
+    } else if (format === 'solscan') {
+      rawTime = get('timestamp_utc', 'human_time', 'time', 'block_time', 'timestamp', 'date');
+      signature = get('signature', 'signature', 'tx_hash', 'txhash', 'hash');
+      const action = get('tx_type', 'action', 'type');
+      const flow = get('flow', 'flow', 'direction');
+      const fromAddr = get('from', 'from', 'by');
+      const toAddr = get('to', 'to');
+      const tokenSym = resolveTokenSymbol(
+        get('token', 'symbol', 'token', 'asset'),
+        get('token_address', 'token_address', 'tokenaddress', 'mint')
+      ) || 'SOL';
+      const amt = parseNumberStrict(get('amount', 'amount', 'change_amount'));
+      feeSolNum = parseNumberStrict(get('fee_sol', 'fee', 'fee_sol'));
+      usdValueNum = parseNumberStrict(get('usd_value', 'value', 'usd_value', 'value_usd'));
+      const flowLower = flow.toLowerCase();
+      txType = classifyTxType(action, flowLower, flowLower === 'in', flowLower === 'out');
+
+      if (txType === 'transfer_in' || txType === 'airdrop' || flowLower === 'in') {
+        tokenIn = tokenSym;
+        amountInNum = amt !== null && !Number.isNaN(amt) ? Math.abs(amt) : amt;
+        if (!wallet) wallet = toAddr || fromAddr;
+      } else if (txType === 'transfer_out' || flowLower === 'out') {
+        tokenOut = tokenSym;
+        amountOutNum = amt !== null && !Number.isNaN(amt) ? Math.abs(amt) : amt;
+        if (!wallet) wallet = fromAddr || toAddr;
+      } else if (txType === 'fee') {
+        feeSolNum = feeSolNum ?? (amt !== null && !Number.isNaN(amt) ? Math.abs(amt) : amt);
+        if (!wallet) wallet = fromAddr || toAddr;
+      } else {
+        if (amt !== null && !Number.isNaN(amt)) {
+          if (amt >= 0) {
+            tokenIn = tokenSym;
+            amountInNum = amt;
+          } else {
+            tokenOut = tokenSym;
+            amountOutNum = Math.abs(amt);
+          }
+        }
+        if (!wallet) wallet = fromAddr || toAddr;
+      }
+      const status = get('status', 'status');
+      notes = [action, status && status.toLowerCase() !== 'success' ? `status=${status}` : '']
+        .filter(Boolean)
+        .join('; ');
+    } else if (format === 'phantom') {
+      rawTime = get('timestamp_utc', 'date', 'timestamp', 'time');
+      signature = get('signature', 'transaction_hash', 'txhash', 'tx_hash', 'signature', 'hash');
+      const rawType = get('tx_type', 'type', 'action');
+      const sentCurr = get('token_out', 'sent_currency', 'out_token');
+      const sentAmt = parseNumberStrict(get('amount_out', 'sent_amount', 'out_amount'));
+      const recvCurr = get('token_in', 'received_currency', 'in_token');
+      const recvAmt = parseNumberStrict(get('amount_in', 'received_amount', 'in_amount'));
+
+      if (sentCurr || recvCurr) {
+        tokenOut = resolveTokenSymbol(sentCurr);
+        amountOutNum = sentAmt !== null && !Number.isNaN(sentAmt) ? Math.abs(sentAmt) : sentAmt;
+        tokenIn = resolveTokenSymbol(recvCurr);
+        amountInNum = recvAmt !== null && !Number.isNaN(recvAmt) ? Math.abs(recvAmt) : recvAmt;
+        txType = classifyTxType(rawType, '', Boolean(tokenIn), Boolean(tokenOut));
+      } else {
+        const asset = resolveTokenSymbol(get('asset', 'asset', 'token', 'currency'));
+        const amt = parseNumberStrict(get('amount', 'amount'));
+        const isNeg = amt !== null && !Number.isNaN(amt) && amt < 0;
+        txType = classifyTxType(rawType, isNeg ? 'out' : 'in', !isNeg, isNeg);
+        if (txType === 'transfer_out' || isNeg) {
+          tokenOut = asset;
+          amountOutNum = amt !== null && !Number.isNaN(amt) ? Math.abs(amt) : amt;
+        } else {
+          tokenIn = asset;
+          amountInNum = amt !== null && !Number.isNaN(amt) ? Math.abs(amt) : amt;
+        }
+      }
+      const feeAsset = get('fee_asset', 'fee_asset', 'fee_currency').toUpperCase();
+      const rawFee = parseNumberStrict(get('fee_sol', 'fee_amount', 'fee', 'fee_sol'));
+      feeSolNum = (!feeAsset || feeAsset === 'SOL') ? rawFee : null;
+      usdValueNum = parseNumberStrict(get('usd_value', 'value_usd', 'usd_value', 'value', 'usd'));
+      if (!wallet) wallet = get('wallet', 'wallet', 'account', 'address');
+      notes = get('notes', 'description', 'notes', 'memo', 'status');
+    } else if (format === 'helius') {
+      rawTime = get('timestamp_utc', 'timestamp', 'block_time', 'date', 'time');
+      signature = get('signature', 'signature', 'tx_hash', 'hash');
+      const rawType = get('tx_type', 'type', 'action');
+      tokenIn = resolveTokenSymbol(get('token_in', 'tokenin', 'token_in', 'received_token'));
+      amountInNum = parseNumberStrict(get('amount_in', 'amountin', 'amount_in', 'received_amount'));
+      tokenOut = resolveTokenSymbol(get('token_out', 'tokenout', 'token_out', 'sent_token'));
+      amountOutNum = parseNumberStrict(get('amount_out', 'amountout', 'amount_out', 'sent_amount'));
+      const rawFeeStr = get('fee_sol', 'fee', 'fee_sol');
+      const rawFee = parseNumberStrict(rawFeeStr);
+      // Helius raw fee is often integer lamports (e.g. 5000 = 0.000005 SOL)
+      if (rawFee !== null && !Number.isNaN(rawFee) && /^\d+$/.test(rawFeeStr) && rawFee >= 1000) {
+        feeSolNum = rawFee / 1e9;
+      } else {
+        feeSolNum = rawFee;
+      }
+      usdValueNum = parseNumberStrict(get('usd_value', 'usdvalue', 'usd_value', 'value_usd', 'usd'));
+      if (!wallet) wallet = get('wallet', 'feepayer', 'fee_payer', 'wallet', 'account');
+      const heliusSrc = get('helius_source', 'source');
+      const desc = get('notes', 'description', 'notes', 'memo');
+      notes = [heliusSrc, desc].filter(Boolean).join(': ');
+      txType = classifyTxType(rawType, '', Boolean(tokenIn), Boolean(tokenOut));
+    } else {
+      // Generic fallback (also respects custom columnMap)
+      rawTime = get('timestamp_utc', 'timestamp_utc', 'timestamp', 'date', 'time', 'block_time', 'human_time');
+      signature = get('signature', 'signature', 'tx_signature', 'tx_hash', 'txhash', 'transaction_hash', 'hash');
+      const rawType = get('tx_type', 'tx_type', 'type', 'action', 'category');
+      tokenIn = resolveTokenSymbol(get('token_in', 'token_in', 'received_currency', 'in_token', 'token_received', 'asset_in'));
+      amountInNum = parseNumberStrict(get('amount_in', 'amount_in', 'received_amount', 'in_amount', 'amount_received'));
+      tokenOut = resolveTokenSymbol(get('token_out', 'token_out', 'sent_currency', 'out_token', 'token_sent', 'asset_out'));
+      amountOutNum = parseNumberStrict(get('amount_out', 'amount_out', 'sent_amount', 'out_amount', 'amount_sent'));
+      if (!tokenIn && !tokenOut) {
+        const singleToken = resolveTokenSymbol(get('token', 'token', 'asset', 'symbol', 'currency'));
+        const singleAmt = parseNumberStrict(get('amount', 'amount', 'quantity'));
+        const flow = get('flow', 'flow', 'direction').toLowerCase();
+        if (singleToken || singleAmt !== null) {
+          if (flow === 'out' || (singleAmt !== null && !Number.isNaN(singleAmt) && singleAmt < 0)) {
+            tokenOut = singleToken;
+            amountOutNum = singleAmt !== null && !Number.isNaN(singleAmt) ? Math.abs(singleAmt) : singleAmt;
+          } else {
+            tokenIn = singleToken;
+            amountInNum = singleAmt;
+          }
+        }
+      }
+      feeSolNum = parseNumberStrict(get('fee_sol', 'fee_sol', 'fee', 'network_fee'));
+      usdValueNum = parseNumberStrict(get('usd_value', 'usd_value', 'value_usd', 'usd', 'value'));
+      if (!wallet) wallet = get('wallet', 'wallet', 'account', 'address', 'from', 'to');
+      notes = get('notes', 'notes', 'description', 'memo');
+      txType = classifyTxType(rawType, '', Boolean(tokenIn), Boolean(tokenOut));
+    }
+
+    // Validate timestamp
+    const timestampUtc = parseTimestampUtc(rawTime);
+    if (!timestampUtc) {
+      rowIssues.push('malformed_timestamp');
+      issues.push({ rowNum, code: 'malformed_timestamp', message: `Malformed or missing timestamp: "${rawTime}"`, signature });
+    }
+
+    // Validate numeric parsing
+    const hasBadNumber =
+      Number.isNaN(amountInNum) ||
+      Number.isNaN(amountOutNum) ||
+      Number.isNaN(feeSolNum) ||
+      Number.isNaN(usdValueNum);
+    if (hasBadNumber) {
+      rowIssues.push('unparseable_row');
+      issues.push({ rowNum, code: 'unparseable_row', message: 'Row contains invalid numeric amount/fee/USD value', signature });
+    }
+
+    // Auto-derive USD value if one leg is a stablecoin and USD value is missing
+    if ((usdValueNum === null || Number.isNaN(usdValueNum)) && !hasBadNumber) {
+      if (STABLECOINS.has(tokenIn.toUpperCase()) && amountInNum !== null && amountInNum > 0) {
+        usdValueNum = amountInNum;
+      } else if (STABLECOINS.has(tokenOut.toUpperCase()) && amountOutNum !== null && amountOutNum > 0) {
+        usdValueNum = amountOutNum;
+      }
+    }
+
+    // Track duplicate signatures
+    if (signature) {
+      const prev = sigCounts.get(signature) || 0;
+      sigCounts.set(signature, prev + 1);
+      if (prev >= 1) {
+        rowIssues.push('duplicate_signature');
+        issues.push({ rowNum, code: 'duplicate_signature', message: `Duplicate signature: ${signature.slice(0, 14)}...`, signature });
+      }
+    }
+
+    // Flag dust / spam airdrops
+    const primaryAmt = amountInNum || amountOutNum || 0;
+    const isDust =
+      (usdValueNum !== null && !Number.isNaN(usdValueNum) && Math.abs(usdValueNum) <= dustUsdThreshold && txType !== 'fee') ||
+      (usdValueNum === null && primaryAmt > 0 && primaryAmt <= 0.000001 && txType !== 'fee') ||
+      (primaryAmt === 0 && (feeSolNum === null || feeSolNum === 0) && txType !== 'fee');
+    const isSpam = isSpamToken(tokenIn) || isSpamToken(tokenOut);
+    if (isDust || isSpam) {
+      rowIssues.push('dust_or_spam');
+      issues.push({
+        rowNum,
+        code: 'dust_or_spam',
+        message: isSpam ? `Suspected spam token ("${tokenIn || tokenOut}")` : 'Zero-value or dust transaction',
+        signature,
+      });
+    }
+
+    // Flag missing USD valuation on non-fee non-zero rows
+    if (usdValueNum === null && txType !== 'fee' && primaryAmt > 0) {
+      rowIssues.push('missing_usd');
+      issues.push({ rowNum, code: 'missing_usd', message: 'Missing USD valuation', signature });
+    }
+
+    rows.push({
+      row_num: rowNum,
+      timestamp_utc: timestampUtc || '',
+      signature,
+      source: format,
+      tx_type: VALID_TX_TYPES.has(txType) ? txType : 'unknown',
+      token_in: tokenIn,
+      amount_in: fmtNum(amountInNum),
+      token_out: tokenOut,
+      amount_out: fmtNum(amountOutNum),
+      fee_sol: fmtNum(feeSolNum),
+      usd_value: usdValueNum !== null && !Number.isNaN(usdValueNum) ? Number(usdValueNum).toFixed(2) : '',
+      wallet,
+      notes,
+      _issues: rowIssues,
+      _isSpam: isSpam,
+      _isDust: isDust,
+    });
+  }
+
+  return {
+    format,
+    headers: parsed.headers,
+    rows,
+    issues,
+    summary: summarizeNormalizedRows(rows, issues),
+  };
+}
+
+/** Build summary metrics for normalized rows. */
+function summarizeNormalizedRows(rows, issues = []) {
+  const byType = {};
+  let totalFeesSol = 0;
+  let minTs = null;
+  let maxTs = null;
+  let duplicateCount = 0;
+  let dustOrSpamCount = 0;
+  let missingUsdCount = 0;
+  let malformedTsCount = 0;
+  let unparseableCount = 0;
+
+  for (const r of rows) {
+    byType[r.tx_type] = (byType[r.tx_type] || 0) + 1;
+    const fee = parseNumberStrict(r.fee_sol);
+    if (fee !== null && !Number.isNaN(fee)) totalFeesSol += fee;
+    if (r.timestamp_utc) {
+      if (!minTs || r.timestamp_utc < minTs) minTs = r.timestamp_utc;
+      if (!maxTs || r.timestamp_utc > maxTs) maxTs = r.timestamp_utc;
+    }
+  }
+
+  for (const iss of issues) {
+    if (iss.code === 'duplicate_signature') duplicateCount++;
+    else if (iss.code === 'dust_or_spam') dustOrSpamCount++;
+    else if (iss.code === 'missing_usd') missingUsdCount++;
+    else if (iss.code === 'malformed_timestamp') malformedTsCount++;
+    else if (iss.code === 'unparseable_row') unparseableCount++;
+  }
+
+  return {
+    totalRows: rows.length,
+    byType,
+    totalFeesSol: Number(totalFeesSol.toFixed(9)),
+    duplicateCount,
+    dustOrSpamCount,
+    missingUsdCount,
+    malformedTsCount,
+    unparseableCount,
+    totalIssues: issues.length,
+    dateStart: minTs || '',
+    dateEnd: maxTs || '',
+  };
+}
+
+/**
+ * Formula-injection-safe CSV cell encoder.
+ * Prefixes leading =, +, -, @, tab, CR with a single quote so Excel/Sheets never execute formulas.
+ * When allowNegativeNumber is true, plain negative decimal numbers like "-12.50" remain numeric.
+ */
+function sanitizeCsvCell(value, { allowNegativeNumber = false } = {}) {
+  if (value === null || value === undefined) return '';
+  let s = String(value);
+  const trimmedStart = s.replace(/^[ \t\r\n]+/, '');
+  const firstChar = trimmedStart.charAt(0);
+  if (firstChar === '=' || firstChar === '+' || firstChar === '@' || s.startsWith('\t') || s.startsWith('\r')) {
+    s = "'" + s;
+  } else if (firstChar === '-') {
+    const isPlainNegNum = allowNegativeNumber && /^-\d+(\.\d+)?$/.test(s.trim());
+    if (!isPlainNegNum) {
+      s = "'" + s;
+    }
+  }
+  if (/[",\r\n]/.test(s)) {
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  return s;
+}
+
+/** Serialize header + array of row objects or arrays to RFC-4180 formula-safe CSV. */
+function toSafeCsv(headers, rows, options = {}) {
+  const numericSignedCols = new Set(options.numericSignedColumns || []);
+  const lines = [headers.map((h) => sanitizeCsvCell(h)).join(',')];
+  for (const row of rows) {
+    const cells = headers.map((h, idx) => {
+      const val = Array.isArray(row) ? row[idx] : row[h];
+      return sanitizeCsvCell(val, { allowNegativeNumber: numericSignedCols.has(h) });
+    });
+    lines.push(cells.join(','));
+  }
+  return lines.join('\r\n') + '\r\n';
+}
+
+function exportNormalizedCsv(rows) { return toSafeCsv(CANONICAL_COLUMNS, rows || []); }
+window.ParkLabsSolana = { CANONICAL_COLUMNS, parseCsv, detectFormat, normalizeSolanaCsv, summarizeNormalizedRows, sanitizeCsvCell, toSafeCsv, exportNormalizedCsv };
+})();</script>
+<script>// Park Labs Offline Solana CSV Cleaner (Free Edition) - Browser UI
+(function () {
+  const PRO_BUY_URL = 'https://parklabs-checkout-mainnet.ops-checkout.workers.dev/buy/solana-csv-cleaner-pro';
+  const E = window.ParkLabsSolana;
+
+  const SAMPLES = {
+    solscan: [
+      'Signature,Human Time,Action,From,To,Amount,Flow,Value,Decimals,Token Address',
+      '5xK9mN1pQ2rS3tU4vW5xY6zA7bC8dE9fG1hI2jK3lM4n,2026-01-10 14:22:10,TRANSFER,ExchangeHotWallet111111111111111111111111,WalletMain11111111111111111111111111111111,10,in,1500.00,9,So11111111111111111111111111111111111111112',
+      '5xK9mN1pQ2rS3tU4vW5xY6zA7bC8dE9fG1hI2jK3lM4n,2026-01-10 14:22:10,TRANSFER,ExchangeHotWallet111111111111111111111111,WalletMain11111111111111111111111111111111,10,in,1500.00,9,So11111111111111111111111111111111111111112',
+      '3aB4cD5eF6gH7iJ8kL9mN0pQ1rS2tU3vW4xY5zA6bC7d,2026-01-12 09:05:00,AIRDROP,Spammer11111111111111111111111111111111111,WalletMain11111111111111111111111111111111,1,in,0.00,6,CLAIM FREE 500 USDC AT scam-drop.io',
+      '8yZ9aB0cD1eF2gH3iJ4kL5mN6pQ7rS8tU9vW0xY1zA2b,2026-02-01 18:45:30,TRANSFER,WalletMain11111111111111111111111111111111,VaultWallet2222222222222222222222222222222,250,out,250.00,6,EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+    ].join('\n'),
+    jupiter: [
+      'Timestamp,Signature,Input Mint,Input Symbol,Input Amount,Output Mint,Output Symbol,Output Amount,Price Impact,Fee (SOL),USD Value',
+      '2026-01-15T16:10:00Z,2jUpSwAp111111111111111111111111111111111111,EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v,USDC,400,So11111111111111111111111111111111111111112,SOL,2.5,0.02%,0.000005,400.00',
+      '2026-02-20T11:30:00Z,2jUpSwAp222222222222222222222222222222222222,So11111111111111111111111111111111111111112,SOL,1.5,EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v,USDC,300,0.01%,0.000005,300.00',
+    ].join('\n'),
+    phantom: [
+      'Date,Type,Sent Currency,Sent Amount,Received Currency,Received Amount,Fee Currency,Fee Amount,TxHash,Description',
+      '01/18/2026 12:00:00,Swap,SOL,1.0,JUP,200,SOL,0.000005,4phAnToM111111111111111111111111111111111111,Jupiter swap',
+      '01/25/2026 08:15:00,Receive,,,SOL,0.5,SOL,0,4phAnToM222222222222222222222222222222222222,Staking reward',
+    ].join('\n'),
+  };
+
+  let lastCsvText = '';
+  let lastResult = null;
+  let activeFilter = 'all';
+  let searchQuery = '';
+
+  const $ = (id) => document.getElementById(id);
+
+  function esc(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function downloadBlob(filename, text) {
+    const blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function getColumnMap() {
+    const map = {};
+    document.querySelectorAll('[data-colmap]').forEach((sel) => {
+      if (sel.value) map[sel.getAttribute('data-colmap')] = sel.value;
+    });
+    return Object.keys(map).length > 0 ? map : null;
+  }
+
+  function populateColumnMapper(headers) {
+    const panel = $('mapper-grid');
+    if (!headers || headers.length === 0) {
+      panel.innerHTML = '';
+      return;
+    }
+    const fields = ['timestamp_utc', 'signature', 'tx_type', 'token_in', 'amount_in', 'token_out', 'amount_out', 'fee_sol', 'usd_value', 'wallet', 'notes'];
+    const opts = '<option value="">(auto)</option>' + headers.map((h) => `<option value="${esc(h)}">${esc(h)}</option>`).join('');
+    panel.innerHTML = fields
+      .map((f) => `<label class="field"><span>${esc(f)}</span><select data-colmap="${esc(f)}">${opts}</select></label>`)
+      .join('');
+    panel.querySelectorAll('select').forEach((sel) => {
+      sel.addEventListener('change', () => runNormalize(false));
+    });
+  }
+
+  function runNormalize(rebuildMapper = true) {
+    if (!lastCsvText) return;
+    const formatSel = $('format-select').value;
+    const walletLabel = $('wallet-input').value.trim();
+    const res = E.normalizeSolanaCsv(lastCsvText, {
+      format: formatSel,
+      wallet: walletLabel,
+      columnMap: rebuildMapper ? null : getColumnMap(),
+    });
+    lastResult = res;
+    if (rebuildMapper) populateColumnMapper(res.headers);
+    render();
+  }
+
+  function render() {
+    if (!lastResult) return;
+    $('results-area').classList.remove('hidden');
+    const s = lastResult.summary;
+    $('detected-badge').textContent = 'Format: ' + lastResult.format.toUpperCase();
+
+    const typeBreakdown = Object.entries(s.byType)
+      .map(([k, v]) => `${k}: ${v}`)
+      .join(' · ') || 'none';
+
+    const dateRange = s.dateStart && s.dateEnd
+      ? `${s.dateStart.slice(0, 10)} → ${s.dateEnd.slice(0, 10)}`
+      : 'No valid dates';
+
+    $('stats-grid').innerHTML = `
+      <div class="stat"><div class="stat-label">Total Rows</div><div class="stat-val">${s.totalRows}</div><div class="stat-sub">${esc(typeBreakdown)}</div></div>
+      <div class="stat"><div class="stat-label">Total SOL Fees</div><div class="stat-val">${s.totalFeesSol}</div><div class="stat-sub">SOL network fees</div></div>
+      <div class="stat"><div class="stat-label">Flagged Dust / Dupes</div><div class="stat-val ${s.dustOrSpamCount + s.duplicateCount > 0 ? 'warn' : 'pos'}">${s.dustOrSpamCount} / ${s.duplicateCount}</div><div class="stat-sub">dust/spam · duplicate sigs</div></div>
+      <div class="stat"><div class="stat-label">Missing USD / Bad Dates</div><div class="stat-val ${s.missingUsdCount + s.malformedTsCount > 0 ? 'warn' : 'pos'}">${s.missingUsdCount} / ${s.malformedTsCount}</div><div class="stat-sub">missing USD · malformed ts</div></div>
+      <div class="stat"><div class="stat-label">Date Range (UTC)</div><div class="stat-val" style="font-size:14px;padding-top:4px">${esc(dateRange)}</div><div class="stat-sub">${s.totalIssues} total issues flagged</div></div>
+    `;
+
+    // Render issues table
+    if (lastResult.issues.length === 0) {
+      $('issues-body').innerHTML = '<tr><td colspan="4" style="color:var(--ok)">No data issues detected.</td></tr>';
+    } else {
+      $('issues-body').innerHTML = lastResult.issues.slice(0, 200).map((iss) => `
+        <tr>
+          <td class="mono">${iss.rowNum}</td>
+          <td><span class="pill pill-warn">${esc(iss.code)}</span></td>
+          <td>${esc(iss.message)}</td>
+          <td class="mono">${esc((iss.signature || '').slice(0, 18))}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Filter rows for preview
+    const q = searchQuery.toLowerCase();
+    const filtered = lastResult.rows.filter((r) => {
+      if (activeFilter !== 'all' && activeFilter !== 'issues' && r.tx_type !== activeFilter) return false;
+      if (activeFilter === 'issues' && (!r._issues || r._issues.length === 0)) return false;
+      if (q) {
+        const hay = `${r.timestamp_utc} ${r.signature} ${r.tx_type} ${r.token_in} ${r.token_out} ${r.wallet} ${r.notes}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    $('preview-count').textContent = `Showing ${Math.min(filtered.length, 250)} of ${filtered.length} rows`;
+    $('preview-body').innerHTML = filtered.slice(0, 250).map((r) => `
+      <tr class="${r._issues && r._issues.length ? 'has-issue' : ''}">
+        <td class="mono">${esc(r.timestamp_utc)}</td>
+        <td class="mono" title="${esc(r.signature)}">${esc((r.signature || '').slice(0, 14))}${r.signature && r.signature.length > 14 ? '…' : ''}</td>
+        <td><span class="pill pill-${esc(r.tx_type)}">${esc(r.tx_type)}</span></td>
+        <td>${esc(r.token_in)}</td>
+        <td class="mono">${esc(r.amount_in)}</td>
+        <td>${esc(r.token_out)}</td>
+        <td class="mono">${esc(r.amount_out)}</td>
+        <td class="mono">${esc(r.fee_sol)}</td>
+        <td class="mono">${esc(r.usd_value)}</td>
+        <td class="mono" title="${esc(r.wallet)}">${esc((r.wallet || '').slice(0, 12))}${r.wallet && r.wallet.length > 12 ? '…' : ''}</td>
+        <td>${esc(r.notes)}</td>
+      </tr>
+    `).join('');
+  }
+
+  function handleFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      lastCsvText = String(reader.result || '');
+      $('file-name').textContent = file.name;
+      runNormalize(true);
+    };
+    reader.readAsText(file);
+  }
+
+  const dz = $('dropzone');
+  const fi = $('file-input');
+  dz.addEventListener('click', () => fi.click());
+  dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dz.classList.remove('dragover');
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+  fi.addEventListener('change', () => { if (fi.files && fi.files[0]) handleFile(fi.files[0]); });
+
+  $('format-select').addEventListener('change', () => runNormalize(false));
+  $('wallet-input').addEventListener('input', () => runNormalize(false));
+  $('type-filter').addEventListener('change', (e) => { activeFilter = e.target.value; render(); });
+  $('search-input').addEventListener('input', (e) => { searchQuery = e.target.value; render(); });
+
+  document.querySelectorAll('[data-sample]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const k = btn.getAttribute('data-sample');
+      lastCsvText = SAMPLES[k] || '';
+      $('file-name').textContent = `sample-${k}.csv`;
+      $('format-select').value = 'auto';
+      runNormalize(true);
+    });
+  });
+
+  $('toggle-mapper').addEventListener('click', () => {
+    $('mapper-box').classList.toggle('hidden');
+  });
+
+  $('export-csv-btn').addEventListener('click', () => {
+    if (!lastResult) return;
+    const csv = E.exportNormalizedCsv(lastResult.rows);
+    downloadBlob('solana-normalized-ledger.csv', csv);
+  });
+
+  document.querySelectorAll('[data-pro-link]').forEach((a) => {
+    a.setAttribute('href', PRO_BUY_URL);
+  });
+})();
+</script>
+</body>
+</html>
